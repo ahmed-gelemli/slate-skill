@@ -9,14 +9,20 @@ The person runs many agents at once. Slate shows them one line per agent: what i
 
 ## Are you a sub-agent?
 
-If another agent started you (you are a sub-agent, a task or a helper), skip "Start of a task". Your prompt should give you a Slate `run_id` and a label, e.g. "Slate run_id: <id>, report as subagent \"tests\"". Then every report sends that `run_id` and `subagent: "<label>"`, and never `agent_session_id` (you share the parent's session id, so a report with it and without `run_id` would overwrite the parent's line). No `run_id` in your prompt: do not report at all. See "Sub-agents" below.
+If another agent started you (you are a sub-agent, a task or a helper), skip "Start of a conversation". Your prompt should give you a Slate `run_id` and a label, e.g. "Slate run_id: <id>, report as subagent \"tests\"". Then every report sends that `run_id` and `subagent: "<label>"`, and never `agent_session_id` (you share the parent's session id, so a report with it and without `run_id` would overwrite the parent's line). No `run_id` in your prompt: do not report at all. See "Sub-agents" below.
 
-## Start of a task
+## Start of a conversation
+
+One conversation with the person is one run. Do this once, on the first request; later requests in the same conversation continue that run (see "The person's next request").
 
 1. **Project.** Look in the repo's `CLAUDE.md` (or `AGENTS.md`) for "Project notes for this repo live in Slate (project: <slug>)". No such line: report without `project` and do not write notes.
-2. **Place.** Once: the machine's host name (`hostname`), the repo name and the branch (`git rev-parse --show-toplevel`, `git branch --show-current`).
+2. **Place.** Once, read from the system, never guessed: the host name (`hostname`), on macOS the computer's name (`scutil --get ComputerName`) as `machine`, the repo name and the branch (`git rev-parse --show-toplevel`, `git branch --show-current`). Leave out what you could not read.
 3. **Session id.** Claude Code: run `echo $CLAUDE_CODE_SESSION_ID` once in Bash and send it as `agent_session_id` on every report. Other agents: your own session or conversation id if you have one, else leave it out.
-4. **First report.** No `run_id`: `report({ agent_session_id, project, place: { host, repo, branch }, state: "working", summary })`. Keep the `run_id` it returns and send it with every later report. Lost it (after a summary or a resume)? Report with the same `agent_session_id` and no `run_id`: Slate finds the run again.
+4. **First report.** No `run_id`: `report({ agent_session_id, project, place: { machine, host, repo, branch }, state: "working", summary })`. Keep the `run_id` it returns and send it with every later report. Lost it (after a summary or a resume)? Report with the same `agent_session_id` and no `run_id`: Slate finds the run again.
+
+## The person's next request
+
+After you reported `done` (or `failed`, or asked and stopped), the person may write again in the same conversation: a new request, a follow-up, or "I answered in Slate". Report with the same `run_id` (and `agent_session_id`): the same card reopens on their screen, and any answer they wrote in Slate comes back in `messages`. Never send a report without `run_id` in a conversation that already has a run; that shows a second agent.
 
 If a report answers that runs are not turned on for this account, stop reporting for the rest of the task and carry on.
 
