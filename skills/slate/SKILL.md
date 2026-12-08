@@ -46,8 +46,12 @@ Every report answers with `messages`: what the person wrote to you since your la
 
 ## After asking
 
-- Report `needs_you` with the `question`, then keep working on anything that does not depend on the answer. Read `messages` on each report.
-- If nothing can move without the answer, report `blocked` with the question and `wait_seconds: 300`. The call returns as soon as the person writes, or after 5 minutes with no messages; then report `blocked` and wait again, a few times at most, before you end the run with what is left to decide.
+The person usually answers in Slate (the web or their phone), not in this chat. Their answer reaches you only as `messages` on a report, so if you ask and end your turn, it stays unread until they come back to the chat.
+
+- Ask in the report: `needs_you` when you need a decision, `blocked` when something stops you (an error, a missing permission or credential). Both take `question` and at most 3 short `choices`, and both can wait.
+- Then keep working on anything that does not depend on the answer, and read `messages` on each report.
+- When nothing else can move, **do not end your turn: wait.** Report the same state again with `wait_seconds: 300`. The call returns as soon as the person writes, or after 5 minutes with no message. Then wait again, up to 6 times (30 minutes). Only after that end your turn, and say in the chat what is still open.
+- The answer comes in `messages` (kind `answer` for a choice they picked). Act on it, and acknowledge it with `reply` on your next report.
 
 ## Sub-agents
 
